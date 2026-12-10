@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nakshatra — Daily Business Book</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f9; color: #202b3c; font: 15px Arial, sans-serif; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .layout { max-width: 1120px; margin: auto; padding: 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .brand { color: #334b82; font-size: 13px; font-weight: bold; letter-spacing: 2px; }
+    h1 { margin: 5px 0 0; font-size: 26px; }
+    h2 { margin: 0; font-size: 18px; }
+    p { color: #7d8797; }
+    .button { border: 0; border-radius: 8px; padding: 11px 15px; background: #344b85; color: white; font-weight: bold; }
+    .button.light { background: #e9edf5; color: #344b85; }
+    .tabs, .period { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab, .period button { border: 0; border-radius: 8px; padding: 10px 14px; background: #e9edf5; color: #56647a; }
+    .tab.active, .period button.active { background: #344b85; color: white; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+    .card, .panel { border: 1px solid #e7ebf1; border-radius: 12px; background: white; padding: 18px; }
+    .card span { display: block; color: #7d8797; font-size: 13px; }
+    .card strong { display: block; margin-top: 10px; font-size: 23px; }
+    .panel { margin: 16px 0; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { padding: 10px; background: #f4f6fa; color: #657187; text-align: left; font-size: 12px; }
+    td { border-bottom: 1px solid #edf0f4; padding: 7px 10px; }
+    td input { width: 100%; min-width: 100px; border: 1px solid #dfe4ec; border-radius: 6px; padding: 10px; }
+    td.amount { width: 32%; }
+    .remove { border: 0; background: transparent; color: #a34c4c; font-size: 18px; }
+    .total-row { display: flex; justify-content: space-between; padding: 17px 10px 4px; font-size: 18px; font-weight: bold; }
+    .form-actions { display: flex; justify-content: end; gap: 9px; margin-top: 18px; }
+    .date-field { border: 1px solid #dfe4ec; border-radius: 7px; padding: 9px; }
+    #trend-chart { width: 100%; height: auto; display: block; }
+    .recent-row { display: flex; justify-content: space-between; border-bottom: 1px solid #edf0f4; padding: 13px 2px; }
+    .recent-row button { border: 0; background: transparent; color: #344b85; font-weight: bold; }
+    #notice { min-height: 20px; color: #31836a; font-size: 13px; }
+    .hidden { display: none; }
+    @media (max-width: 650px) {
+      .layout { padding: 16px; }
+      header { align-items: flex-start; }
+      h1 { font-size: 21px; }
+      .cards { grid-template-columns: 1fr; gap: 9px; }
+      .card { padding: 14px; }
+      .card strong { font-size: 20px; }
+      .button { padding: 10px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <header>
+      <div>
+        <div class="brand">NAKSHATRA HOTEL</div>
+        <h1>Daily Business Book</h1>
+      </div>
+      <button class="button" id="today-button">＋ Today’s entry</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" id="dashboard-tab">Dashboard</button>
+      <button class="tab" id="entry-tab">Daily entry</button>
+    </nav>
+
+    <section id="dashboard">
+      <div class="panel-head">
+        <div>
+          <h2>Business overview</h2>
+          <p>See how your daily business is changing.</p>
+        </div>
+        <div class="period">
+          <button data-period="week">This week</button>
+          <button data-period="month" class="active">This month</button>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><span>Total business</span><strong id="total-business">₹0</strong></div>
+        <div class="card"><span>Days recorded</span><strong id="days-recorded">0</strong></div>
+        <div class="card"><span>Average per recorded day</span><strong id="average-business">₹0</strong></div>
+      </div>
+
+      <section class="panel">
+        <h2>Daily business trend</h2>
+        <p id="chart-caption">Business total for each day this month</p>
+        <svg id="trend-chart" viewBox="0 0 760 280" role="img" aria-label="Daily business trend chart"></svg>
+      </section>
+
+      <section class="panel">
+        <h2>Recent entries</h2>
+        <div id="recent-entries"></div>
+      </section>
+    </section>
+
+    <section id="entry-page" class="hidden">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>Enter daily business</h2><p>Add each item and its amount. The total is calculated for you.</p></div>
+          <input class="date-field" id="entry-date" type="date">
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Item</th><th>Amount (₹)</th><th></th></tr></thead>
+            <tbody id="item-rows"></tbody>
+          </table>
+        </div>
+
+        <button class="button light" id="add-row">＋ Add another item</button>
+        <div class="total-row"><span>Total business</span><span id="daily-total">₹0</span></div>
+        <div id="notice"></div>
+        <div class="form-actions">
+          <button class="button light" id="cancel-entry">Cancel</button>
+          <button class="button" id="save-entry">Save this day</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
